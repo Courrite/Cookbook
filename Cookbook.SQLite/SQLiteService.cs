@@ -9,7 +9,6 @@ public class SQLiteService
     public static SQLiteService Instance = null!;
     public static bool IsReady;
 
-    // 1. 修正：型を 'DbContext' から 'DatabaseContext' に変更
     private DatabaseContext _dbContext;
 
     public SQLiteService(string connectionString)
