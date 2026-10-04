@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../Cookbook.Util/Cookbook.Util.csproj"/>
     <!-- <ProjectReference Include="./Cookbook.Networking/Cookbook.Networking.csproj"/>
     <ProjectReference Include="./Cookbook.SQLite/Cookbook.SQLite.csproj"/> -->
   </ItemGroup>

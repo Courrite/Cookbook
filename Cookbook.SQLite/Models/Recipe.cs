@@ -16,7 +16,8 @@ public class RecipeEntityTypeConfiguration : IEntityTypeConfiguration<Recipe>
 {
     public void Configure(EntityTypeBuilder<Recipe> builder)
     {
-        builder.HasIndex(r => r.Name);
+        builder.ToTable("Recipes");
+
         builder.Property(r => r.Name).IsRequired();
         builder.Property(r => r.RecipeText).IsRequired();
     }

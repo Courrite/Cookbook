@@ -2,3 +2,4 @@ bin/
 obj/
 dotnet-tools.json
 RecipeBrowser.slnx
+.env
