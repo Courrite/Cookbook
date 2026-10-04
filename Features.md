@@ -1,5 +1,5 @@
 Will be implemented:
-- Search engine for recipes (SQLite provides built-in search features)
+- Search engine for recipes (SQLite provides built-in search features) : Backend finished
 - Extended library, scraping of the internet and entry deduplication
 - Ability to save recipe cards
 - Step-by-step instructions, given in the format of Duolingo
