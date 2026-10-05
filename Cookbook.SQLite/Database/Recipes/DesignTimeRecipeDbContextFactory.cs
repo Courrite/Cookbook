@@ -3,7 +3,7 @@ using Cookbook.Util;
 
 namespace Cookbook.SQLite.Database;
 
-public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<WriteRecipeDbContext>
+public class DesignTimeRecipeDbContextFactory : IDesignTimeDbContextFactory<WriteRecipeDbContext>
 {
     public WriteRecipeDbContext CreateDbContext(string[] args)
     {
