@@ -1,12 +1,14 @@
+using Cookbook.SQLite.Database;
+using Cookbook.SQLite.Queries.Dtos;
 using Microsoft.EntityFrameworkCore;
 
-namespace Cookbook.SQLite.Database;
+namespace Cookbook.SQLite.Queries.Handlers;
 
-public class RecipeQuery(ReadRecipeDbContext _readCtx)
+public class RecipeQuery(CookbookReadContext _readCtx)
 {
-    ReadRecipeDbContext _readContext = _readCtx;
+    CookbookReadContext _readContext = _readCtx;
 
-    public async Task<List<RecipeSearchDto>> SearchAsync(string rawInput)
+    public async Task<List<RecipeSearchDto>> ExecuteAsync(string rawInput)
     {
         if (string.IsNullOrWhiteSpace(rawInput)) return [];
 
@@ -16,7 +18,7 @@ public class RecipeQuery(ReadRecipeDbContext _readCtx)
             WHERE recipes_search MATCH {0}
             ORDER BY rank ASC";
 
-        return await _readContext.SearchResults
+        return await _readContext.RecipeSearchResults
             .FromSqlRaw(sql, rawInput)
             .ToListAsync();
     }

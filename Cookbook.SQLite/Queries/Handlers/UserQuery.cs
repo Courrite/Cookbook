@@ -1,10 +1,12 @@
+using Cookbook.SQLite.Database;
+using Cookbook.SQLite.Queries.Dtos;
 using Microsoft.EntityFrameworkCore;
 
-namespace Cookbook.SQLite.Database;
+namespace Cookbook.SQLite.Queries.Handlers;
 
-public class UserQuery(ReadUserDbContext _readCtx)
+public class UserQuery(CookbookReadContext _readCtx)
 {
-    ReadUserDbContext _readContext = _readCtx;
+    CookbookReadContext _readContext = _readCtx;
 
     public async Task<List<UserSearchDto>> SearchAsync(string rawInput)
     {
@@ -16,7 +18,7 @@ public class UserQuery(ReadUserDbContext _readCtx)
             WHERE users_search MATCH {0}
             ORDER BY rank ASC";
 
-        return await _readContext.SearchResults
+        return await _readContext.UserSearchResults
             .FromSqlRaw(sql, rawInput)
             .ToListAsync();
     }
