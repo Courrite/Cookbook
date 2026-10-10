@@ -11,8 +11,7 @@ public class WriteUserDbContext(string connectionString) : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseSqlite(connectionString);
-        
+        optionsBuilder.UseSqlite(connectionString, x => x.MigrationsHistoryTable("__UsersMigrationsHistory"));
         optionsBuilder.ReplaceService<IMigrationsSqlGenerator, Fts5Generator>();
     }
 

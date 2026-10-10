@@ -11,8 +11,7 @@ public class WriteRecipeDbContext(string connectionString) : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseSqlite(connectionString);
-        
+        optionsBuilder.UseSqlite(connectionString, x => x.MigrationsHistoryTable("__RecipesMigrationsHistory"));
         optionsBuilder.ReplaceService<IMigrationsSqlGenerator, Fts5Generator>();
     }
 
