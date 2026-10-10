@@ -14,8 +14,8 @@ public class RecipeQuery(CookbookReadContext _readCtx)
 
         var sql = @"
             SELECT rowid AS Id 
-            FROM recipes_search 
-            WHERE recipes_search MATCH {0}
+            FROM Recipes_FTS 
+            WHERE Recipes_FTS MATCH {0}
             ORDER BY rank ASC";
 
         return await _readContext.RecipeSearchResults

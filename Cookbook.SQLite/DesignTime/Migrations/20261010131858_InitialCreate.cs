@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace Cookbook.SQLite.Migrations.Users
+namespace Cookbook.SQLite.DesignTime.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration
@@ -10,6 +10,20 @@ namespace Cookbook.SQLite.Migrations.Users
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.CreateTable(
+                name: "Recipes",
+                columns: table => new
+                {
+                    Id = table.Column<uint>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    Name = table.Column<string>(type: "TEXT", nullable: false),
+                    RecipeText = table.Column<string>(type: "TEXT", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Recipes", x => x.Id);
+                });
+
             migrationBuilder.CreateTable(
                 name: "Users",
                 columns: table => new
@@ -28,6 +42,9 @@ namespace Cookbook.SQLite.Migrations.Users
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropTable(
+                name: "Recipes");
+
             migrationBuilder.DropTable(
                 name: "Users");
         }

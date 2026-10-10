@@ -7,10 +7,10 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace Cookbook.SQLite.Migrations.Recipes
+namespace Cookbook.SQLite.DesignTime.Migrations
 {
-    [DbContext(typeof(WriteRecipeDbContext))]
-    [Migration("20261010123908_InitialCreate")]
+    [DbContext(typeof(CookbookWriteContext))]
+    [Migration("20261010131858_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -36,6 +36,33 @@ namespace Cookbook.SQLite.Migrations.Recipes
                     b.HasKey("Id");
 
                     b.ToTable("Recipes", (string)null);
+
+                    b
+                        .HasAnnotation("Sqlite:Fts5Columns", new[] { "Name", "RecipeText" })
+                        .HasAnnotation("Sqlite:Fts5Table", "Recipes_FTS");
+                });
+
+            modelBuilder.Entity("Cookbook.SQLite.Models.User", b =>
+                {
+                    b.Property<uint>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.PrimitiveCollection<string>("SavedCards")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Users", (string)null);
+
+                    b
+                        .HasAnnotation("Sqlite:Fts5Columns", new[] { "Name", "UsersText" })
+                        .HasAnnotation("Sqlite:Fts5Table", "Users_FTS");
                 });
 #pragma warning restore 612, 618
         }

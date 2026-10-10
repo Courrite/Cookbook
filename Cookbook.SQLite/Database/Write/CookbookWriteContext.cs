@@ -11,7 +11,7 @@ public partial class CookbookWriteContext(string connectionString) : DbContext
         base.OnConfiguring(optionsBuilder);
 
         optionsBuilder
-        .UseSqlite($"Data Source={connectionString}")
+        .UseSqlite(connectionString)
         .ReplaceService<IMigrationsSqlGenerator, Fts5Generator>();
     }
 

@@ -14,8 +14,8 @@ public class UserQuery(CookbookReadContext _readCtx)
 
         var sql = @"
             SELECT rowid AS Id 
-            FROM users_search 
-            WHERE users_search MATCH {0}
+            FROM Users_FTS 
+            WHERE Users_FTS MATCH {0}
             ORDER BY rank ASC";
 
         return await _readContext.UserSearchResults
