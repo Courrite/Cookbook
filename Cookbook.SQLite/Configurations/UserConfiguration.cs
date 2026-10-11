@@ -11,9 +11,19 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.ToTable("Users");
 
         builder.Property(u => u.Name).IsRequired();
-        builder.Property(u => u.SavedCards).IsRequired();
 
         builder.HasAnnotation("Sqlite:Fts5Table", "Users_FTS")
                .HasAnnotation("Sqlite:Fts5Columns", new[] { "Name", "UsersText" });
+    }
+}
+public class UserToSavedRecipeConfiguration : IEntityTypeConfiguration<UserToSavedRecipe>
+{
+    public void Configure(EntityTypeBuilder<UserToSavedRecipe> builder)
+    {
+        builder.ToTable("UserToSavedRecipe");
+
+        builder.HasKey(u => new { u.UserId, u.RecipeId });
+        builder.HasOne<Recipe>().WithMany().HasForeignKey(r => r.RecipeId);
+        builder.HasOne<User>().WithMany().HasForeignKey(u => u.UserId);
     }
 }

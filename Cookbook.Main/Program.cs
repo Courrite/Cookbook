@@ -27,7 +27,7 @@ class Program {
                 RecipeText = text
             };
 
-            SQLiteService.AddRecipe(recipe);
+            await SQLiteService.AddRecipe(recipe);
         }
         else
         {

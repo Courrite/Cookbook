@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Cookbook.SQLite.Database;
 using Cookbook.SQLite.Models;
 using Cookbook.SQLite.Queries.Dtos;
@@ -10,43 +11,74 @@ public class SQLiteService
 {
     public static SQLiteService Instance = null!;
     public static bool IsReady;
-
-    private readonly CookbookReadContext _readCtx;
-    private readonly CookbookWriteContext _writeCtx;
     private readonly RecipeQuery _recipeQuery;
+    private readonly string _connectionString;
 
     public SQLiteService(string connectionString)
     {
         Instance = this;
-
-        _readCtx = new(connectionString);
-        _writeCtx = new(connectionString);
-        _recipeQuery = new(_readCtx);
-
-        _writeCtx.Database.Migrate();
-        
+        _connectionString = connectionString;
+        _recipeQuery = new(_connectionString);
         IsReady = true;
     }
 
-    public void AddRecipe(Recipe recipe)
+    #region Recipes
+
+    public async Task AddRecipe(Recipe recipe)
     {
-        _writeCtx.Recipes.Add(recipe);
-        _writeCtx.SaveChanges();
+        using var ctx = new CookbookWriteContext(_connectionString);
+
+        await ctx.Recipes.AddAsync(recipe);
+        await ctx.SaveChangesAsync();
     }
 
-    public async Task<List<Recipe>> SearchRecipesAsync(string searchTerm)
+    public async Task RemoveRecipe(uint recipeId)
     {
-        List<RecipeSearchDto> foundIds = await _recipeQuery.ExecuteAsync(searchTerm);
-        if (foundIds.Count == 0) return [];
+        using var ctx = new CookbookWriteContext(_connectionString);
+        
+        var recipe = new Recipe()
+        {
+            Id = recipeId
+        };
 
-        var targetIds = foundIds.Select(dto => dto.Id).ToList();
-
-        var unorderedRecipes = await _writeCtx.Recipes
-            .Where(r => targetIds.Contains(r.Id))
-            .ToListAsync();
-
-        return unorderedRecipes
-            .OrderBy(r => targetIds.IndexOf(r.Id))
-            .ToList();
+        ctx.Recipes.Remove(recipe);
+        await ctx.SaveChangesAsync();
     }
+
+    public async Task<List<RecipeSearchDto>> SearchRecipesAsync(string searchTerm)
+        => await _recipeQuery.ExecuteAsync(searchTerm);
+
+    #endregion
+
+    #region Users
+
+    public async Task AddRecipeToSavedCards(uint userId, uint recipeId)
+    {
+        using var ctx = new CookbookWriteContext(_connectionString);
+
+        var jnct = new UserToSavedRecipe
+        {
+            UserId = userId,
+            RecipeId = recipeId
+        };
+
+        await ctx.AddAsync(jnct);
+        await ctx.SaveChangesAsync();
+    }
+
+    public async Task RemoveRecipeFromSavedCards(uint userId, uint recipeId)
+    {
+        using var ctx = new CookbookWriteContext(_connectionString);
+
+        var jnct = new UserToSavedRecipe()
+        {
+            UserId = userId,
+            RecipeId = recipeId
+        };
+
+        ctx.UserSavedRecipes.Remove(jnct);
+        await ctx.SaveChangesAsync();
+    }
+
+    #endregion
 }

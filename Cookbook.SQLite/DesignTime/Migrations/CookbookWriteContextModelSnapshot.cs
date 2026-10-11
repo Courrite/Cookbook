@@ -49,10 +49,6 @@ namespace Cookbook.SQLite.DesignTime.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.PrimitiveCollection<string>("SavedCards")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
                     b.HasKey("Id");
 
                     b.ToTable("Users", (string)null);
@@ -60,6 +56,36 @@ namespace Cookbook.SQLite.DesignTime.Migrations
                     b
                         .HasAnnotation("Sqlite:Fts5Columns", new[] { "Name", "UsersText" })
                         .HasAnnotation("Sqlite:Fts5Table", "Users_FTS");
+                });
+
+            modelBuilder.Entity("Cookbook.SQLite.Models.UserToSavedRecipe", b =>
+                {
+                    b.Property<uint>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("RecipeId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("UserId", "RecipeId");
+
+                    b.HasIndex("RecipeId");
+
+                    b.ToTable("UserToSavedRecipe", (string)null);
+                });
+
+            modelBuilder.Entity("Cookbook.SQLite.Models.UserToSavedRecipe", b =>
+                {
+                    b.HasOne("Cookbook.SQLite.Models.Recipe", null)
+                        .WithMany()
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Cookbook.SQLite.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

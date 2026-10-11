@@ -5,5 +5,6 @@ namespace Cookbook.SQLite.Database;
 
 public partial class CookbookWriteContext
 {
-    public DbSet<Recipe> Users { get; set; }
+    public DbSet<User> Users { get; set; }
+    public DbSet<UserToSavedRecipe> UserSavedRecipes { get; set; }
 }
