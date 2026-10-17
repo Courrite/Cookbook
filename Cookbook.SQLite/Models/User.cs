@@ -7,7 +7,9 @@ public class User
 {
     [Key]
     public uint Id { get; set; }
-    public string Name = null!;
+    public string Name { get; set; } = null!;
+    public string Salt { get; set; } = null!;
+    public string Hash { get; set; } = null!;
     public ICollection<UserToSavedRecipe> SavedCards = [];
 }
 

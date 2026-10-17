@@ -45,16 +45,27 @@ namespace Cookbook.SQLite.DesignTime.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Salt")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Name")
+                        .IsUnique();
+
                     b.ToTable("Users", (string)null);
 
                     b
-                        .HasAnnotation("Sqlite:Fts5Columns", new[] { "Name", "UsersText" })
+                        .HasAnnotation("Sqlite:Fts5Columns", new[] { "Id", "Name" })
                         .HasAnnotation("Sqlite:Fts5Table", "Users_FTS");
                 });
 

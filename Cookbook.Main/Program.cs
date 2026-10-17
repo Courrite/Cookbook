@@ -27,7 +27,19 @@ class Program {
                 RecipeText = text
             };
 
-            await SQLiteService.AddRecipe(recipe);
+            await SQLiteService.AddRecipeAsync(recipe);
+        }
+        else if (args[0] == "--register") {
+            if (args.Length < 3)
+            {
+                Console.WriteLine("Please provide the username and the password");
+                return 1;
+            }
+
+            string name = args[1];
+            string pass = args[2];
+
+            await SQLiteService.RegisterUserAsync(name, pass);
         }
         else
         {

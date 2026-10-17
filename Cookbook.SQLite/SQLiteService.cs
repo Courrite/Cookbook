@@ -3,6 +3,7 @@ using Cookbook.SQLite.Database;
 using Cookbook.SQLite.Models;
 using Cookbook.SQLite.Queries.Dtos;
 using Cookbook.SQLite.Queries.Handlers;
+using Cookbook.Util;
 using Microsoft.EntityFrameworkCore;
 
 namespace Cookbook.SQLite;
@@ -24,7 +25,7 @@ public class SQLiteService
 
     #region Recipes
 
-    public async Task AddRecipe(Recipe recipe)
+    public async Task AddRecipeAsync(Recipe recipe)
     {
         using var ctx = new CookbookWriteContext(_connectionString);
 
@@ -32,7 +33,7 @@ public class SQLiteService
         await ctx.SaveChangesAsync();
     }
 
-    public async Task RemoveRecipe(uint recipeId)
+    public async Task RemoveRecipeAsync(uint recipeId)
     {
         using var ctx = new CookbookWriteContext(_connectionString);
         
@@ -52,7 +53,53 @@ public class SQLiteService
 
     #region Users
 
-    public async Task AddRecipeToSavedCards(uint userId, uint recipeId)
+    public async Task RegisterUserAsync(string username, string password)
+    {
+        using var ctx = new CookbookWriteContext(_connectionString);
+
+        var salt = Cryptography.GenerateSalt();
+        string pass = Cryptography.GetPasswordHash(password, salt);
+
+        var user = new User()
+        {
+            Name = username,
+            Salt = salt,
+            Hash = pass
+        };
+
+        await ctx.Users.AddAsync(user);
+        await ctx.SaveChangesAsync();
+    }
+
+    public async Task<bool> ValidateUserLoginAsync(string username, string password)
+    {
+        using var ctx = new CookbookWriteContext(_connectionString);
+
+        var userData = await ctx.Users
+            .Where(u => u.Name == username)
+            .Select(u => new { u.Hash, u.Salt })
+            .FirstOrDefaultAsync();
+
+        if (userData == null)
+            return false;
+
+        return Cryptography.ValidatePassword(userData.Hash, password, userData.Salt);
+    }
+
+    public async Task DeleteUserAsync(uint id)
+    {
+        using var ctx = new CookbookWriteContext(_connectionString);
+        
+        var user = new User()
+        {
+            Id = id
+        };
+
+        ctx.Users.Remove(user);
+        await ctx.SaveChangesAsync();
+    }
+
+    public async Task AddRecipeToSavedCardsAsync(uint userId, uint recipeId)
     {
         using var ctx = new CookbookWriteContext(_connectionString);
 
@@ -62,11 +109,11 @@ public class SQLiteService
             RecipeId = recipeId
         };
 
-        await ctx.AddAsync(jnct);
+        await ctx.UserSavedRecipes.AddAsync(jnct);
         await ctx.SaveChangesAsync();
     }
 
-    public async Task RemoveRecipeFromSavedCards(uint userId, uint recipeId)
+    public async Task RemoveRecipeFromSavedCardsAsync(uint userId, uint recipeId)
     {
         using var ctx = new CookbookWriteContext(_connectionString);
 

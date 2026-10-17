@@ -11,9 +11,10 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.ToTable("Users");
 
         builder.Property(u => u.Name).IsRequired();
+        builder.HasIndex(u => u.Name).IsUnique();
 
         builder.HasAnnotation("Sqlite:Fts5Table", "Users_FTS")
-               .HasAnnotation("Sqlite:Fts5Columns", new[] { "Name", "UsersText" });
+               .HasAnnotation("Sqlite:Fts5Columns", new[] { "Id", "Name" });
     }
 }
 public class UserToSavedRecipeConfiguration : IEntityTypeConfiguration<UserToSavedRecipe>
