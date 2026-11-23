@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../Cookbook.SQLite/Cookbook.SQLite.csproj"/>
+    <ProjectReference Include="../Cookbook.Api/Cookbook.Api.csproj"/>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
