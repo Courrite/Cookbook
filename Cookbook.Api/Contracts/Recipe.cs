@@ -1,3 +1,3 @@
 namespace Cookbook.Api.Contracts;
 
-public record CreateRecipeRequest(string Name, string RecipeText);
+public record CreateRecipeRequest(string Name, string[] Steps);

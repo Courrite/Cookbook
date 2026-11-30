@@ -16,7 +16,7 @@ public class RecipeQuery(string connectionString)
 
         return await readCtx.RecipeSearchResults
             .FromSqlRaw(@"
-                SELECT r.Id, r.Name, r.RecipeText
+                SELECT r.Id, r.Name
                 FROM Recipes_FTS f
                 INNER JOIN Recipes r ON r.Id = f.rowid
                 WHERE f.Recipes_FTS MATCH {0}

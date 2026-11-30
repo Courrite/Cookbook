@@ -10,7 +10,7 @@ public class User
     public string Name { get; set; } = null!;
     public string Salt { get; set; } = null!;
     public string Hash { get; set; } = null!;
-    public ICollection<UserToSavedRecipe> SavedCards = [];
+    public ICollection<UserToSavedRecipe> SavedCards { get; set; } = [];
 }
 
 public class UserToSavedRecipe

@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Cookbook.SQLite.DesignTime.Migrations
 {
     [DbContext(typeof(CookbookWriteContext))]
-    [Migration("20261017141129_InitialCreate")]
+    [Migration("20261130155213_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -29,17 +29,37 @@ namespace Cookbook.SQLite.DesignTime.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("RecipeText")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
                     b.HasKey("Id");
 
                     b.ToTable("Recipes", (string)null);
 
                     b
-                        .HasAnnotation("Sqlite:Fts5Columns", new[] { "Name", "RecipeText" })
+                        .HasAnnotation("Sqlite:Fts5Columns", new[] { "Name" })
                         .HasAnnotation("Sqlite:Fts5Table", "Recipes_FTS");
+                });
+
+            modelBuilder.Entity("Cookbook.SQLite.Models.RecipeStep", b =>
+                {
+                    b.Property<uint>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("Order")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("RecipeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecipeId", "Order")
+                        .IsUnique();
+
+                    b.ToTable("RecipeSteps", (string)null);
                 });
 
             modelBuilder.Entity("Cookbook.SQLite.Models.User", b =>
@@ -87,6 +107,15 @@ namespace Cookbook.SQLite.DesignTime.Migrations
                     b.ToTable("UserToSavedRecipe", (string)null);
                 });
 
+            modelBuilder.Entity("Cookbook.SQLite.Models.RecipeStep", b =>
+                {
+                    b.HasOne("Cookbook.SQLite.Models.Recipe", null)
+                        .WithMany("Steps")
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Cookbook.SQLite.Models.UserToSavedRecipe", b =>
                 {
                     b.HasOne("Cookbook.SQLite.Models.Recipe", null)
@@ -96,10 +125,20 @@ namespace Cookbook.SQLite.DesignTime.Migrations
                         .IsRequired();
 
                     b.HasOne("Cookbook.SQLite.Models.User", null)
-                        .WithMany()
+                        .WithMany("SavedCards")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Cookbook.SQLite.Models.Recipe", b =>
+                {
+                    b.Navigation("Steps");
+                });
+
+            modelBuilder.Entity("Cookbook.SQLite.Models.User", b =>
+                {
+                    b.Navigation("SavedCards");
                 });
 #pragma warning restore 612, 618
         }

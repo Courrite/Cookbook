@@ -25,6 +25,6 @@ public class UserToSavedRecipeConfiguration : IEntityTypeConfiguration<UserToSav
 
         builder.HasKey(u => new { u.UserId, u.RecipeId });
         builder.HasOne<Recipe>().WithMany().HasForeignKey(r => r.RecipeId);
-        builder.HasOne<User>().WithMany().HasForeignKey(u => u.UserId);
+        builder.HasOne<User>().WithMany(u => u.SavedCards).HasForeignKey(u => u.UserId);
     }
 }

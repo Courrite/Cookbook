@@ -21,10 +21,19 @@ public static class RecipeEndpoints
 
         group.MapPost("/", async (CreateRecipeRequest req, SQLiteService db) =>
         {
-            if (string.IsNullOrWhiteSpace(req.Name) || string.IsNullOrWhiteSpace(req.RecipeText))
-                return Results.BadRequest("Name and recipe text are required.");
+            if (string.IsNullOrWhiteSpace(req.Name) || req.Steps is null)
+                return Results.BadRequest("Name and steps are required.");
 
-            var recipe = new Recipe { Name = req.Name, RecipeText = req.RecipeText };
+            var recipe = new Recipe { Name = req.Name };
+            uint idx = 0;
+            foreach (string s in req.Steps) {
+                var step = new RecipeStep(s)
+                {
+                    Order = idx
+                };
+                recipe.Steps.Add(step);
+                idx++;
+            }
             await db.AddRecipeAsync(recipe);
             return Results.Created($"/api/recipes/{recipe.Id}", recipe);
         });

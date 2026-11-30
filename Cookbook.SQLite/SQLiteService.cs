@@ -92,7 +92,7 @@ public class SQLiteService
         
         var user = new User()
         {
-            Id = id
+            Id = id,
         };
 
         ctx.Users.Remove(user);
