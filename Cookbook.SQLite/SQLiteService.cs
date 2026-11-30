@@ -46,6 +46,13 @@ public class SQLiteService
         await ctx.SaveChangesAsync();
     }
 
+    public async Task<Recipe?> GetRecipeAsync(uint recipeId)
+    {
+        using var ctx = new CookbookReadContext(_connectionString);
+        
+        return await ctx.Recipes.Include(r => r.Steps.OrderBy(step => step.Order)).FirstOrDefaultAsync(r => r.Id == recipeId);
+    }
+
     public async Task<List<RecipeSearchDto>> SearchRecipesAsync(string searchTerm)
         => await _recipeQuery.ExecuteAsync(searchTerm);
 

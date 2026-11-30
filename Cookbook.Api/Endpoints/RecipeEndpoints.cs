@@ -19,6 +19,12 @@ public static class RecipeEndpoints
             return Results.Ok(results);
         });
 
+        group.MapGet("/{id}", async(uint id, SQLiteService db) =>
+        {
+            var recipe = await db.GetRecipeAsync(id);
+            return recipe is not null ? Results.Ok(recipe) : Results.NotFound();
+        });
+
         group.MapPost("/", async (CreateRecipeRequest req, SQLiteService db) =>
         {
             if (string.IsNullOrWhiteSpace(req.Name) || req.Steps is null)
