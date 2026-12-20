@@ -60,6 +60,24 @@ namespace Cookbook.SQLite.DesignTime.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "SessionToUser",
+                columns: table => new
+                {
+                    Key = table.Column<string>(type: "TEXT", nullable: false),
+                    UserId = table.Column<uint>(type: "INTEGER", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SessionToUser", x => new { x.Key, x.UserId });
+                    table.ForeignKey(
+                        name: "FK_SessionToUser_Users_UserId",
+                        column: x => x.UserId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "UserToSavedRecipe",
                 columns: table => new
                 {
@@ -90,6 +108,11 @@ namespace Cookbook.SQLite.DesignTime.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_SessionToUser_UserId",
+                table: "SessionToUser",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Users_Name",
                 table: "Users",
                 column: "Name",
@@ -106,6 +129,9 @@ namespace Cookbook.SQLite.DesignTime.Migrations
         {
             migrationBuilder.DropTable(
                 name: "RecipeSteps");
+
+            migrationBuilder.DropTable(
+                name: "SessionToUser");
 
             migrationBuilder.DropTable(
                 name: "UserToSavedRecipe");

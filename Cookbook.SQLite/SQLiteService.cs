@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Data.Common;
 using Cookbook.SQLite.Database;
 using Cookbook.SQLite.Models;
 using Cookbook.SQLite.Queries.Dtos;
@@ -78,19 +79,63 @@ public class SQLiteService
         await ctx.SaveChangesAsync();
     }
 
-    public async Task<bool> ValidateUserLoginAsync(string username, string password)
+    public async Task<SessionToUser?> LoginAsync(string username, string password)
     {
-        using var ctx = new CookbookWriteContext(_connectionString);
+        using var ctx = new CookbookReadContext(_connectionString);
 
         var userData = await ctx.Users
             .Where(u => u.Name == username)
-            .Select(u => new { u.Hash, u.Salt })
+            .Select(u => new { u.Hash, u.Salt, u.Id })
             .FirstOrDefaultAsync();
 
         if (userData == null)
-            return false;
+            return null;
 
-        return Cryptography.ValidatePassword(userData.Hash, password, userData.Salt);
+        if (!Cryptography.ValidatePassword(userData.Hash, password, userData.Salt))
+            return null;
+            
+        var session = await CreateSessionAsync(userData.Id);
+
+        return session;
+    }
+
+    public async Task LogoutAsync(string key)
+    {
+        var existing = await GetSessionAsync(key);
+        if (existing is null)
+            return;
+
+        using var ctx = new CookbookWriteContext(_connectionString);
+        
+        ctx.Sessions.Remove(existing);
+        await ctx.SaveChangesAsync();
+    }
+
+    public async Task<SessionToUser> CreateSessionAsync(uint userId)
+    {
+        using var ctx = new CookbookWriteContext(_connectionString);
+
+        SessionToUser session = new()
+        {
+            Key = Guid.NewGuid().ToString(),
+            UserId = userId
+        };
+        
+        await ctx.Sessions.AddAsync(session);
+        await ctx.SaveChangesAsync();
+
+        return session;
+    }
+
+    public async Task<SessionToUser?> GetSessionAsync(string key)
+    {
+        if (key.IsWhiteSpace())
+            return null;
+            
+        using var ctx = new CookbookReadContext(_connectionString);
+
+        var existing = await ctx.Sessions.Where(s => s.Key == key).FirstOrDefaultAsync();
+        return existing;
     }
 
     public async Task DeleteUserAsync(uint id)

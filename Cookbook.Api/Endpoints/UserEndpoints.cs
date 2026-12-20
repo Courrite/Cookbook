@@ -2,6 +2,7 @@ using Cookbook.Api.Contracts;
 using Cookbook.SQLite;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,6 +10,8 @@ namespace Cookbook.Api.Endpoints;
 
 public static class UserEndpoints
 {
+    private const string SessionHeader = "X-Session-Token";
+
     public static RouteGroupBuilder MapUserEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/users");
@@ -31,21 +34,43 @@ public static class UserEndpoints
 
         group.MapPost("/login", async (AuthRequest req, SQLiteService db) =>
         {
-            bool valid = await db.ValidateUserLoginAsync(req.Username, req.Password);
-            return valid ? Results.Ok(new AuthResponse(true)) : Results.Unauthorized();
+            if (string.IsNullOrWhiteSpace(req.Username) || string.IsNullOrWhiteSpace(req.Password))
+                return Results.BadRequest("Username and password are required.");
+
+            var sesh = await db.LoginAsync(req.Username, req.Password);
+            return sesh is not null
+                ? Results.Ok(new { token = sesh.Key })
+                : Results.Unauthorized();
         });
 
-        group.MapDelete("/{id}", async (uint id, SQLiteService db) =>
+        group.MapPost("/logout", async ([FromHeader(Name = SessionHeader)] string? token, SQLiteService db) =>
         {
-            await db.DeleteUserAsync(id);
+            if (string.IsNullOrWhiteSpace(token))
+                return Results.Unauthorized();
+
+            await db.LogoutAsync(token.Trim());
             return Results.NoContent();
         });
 
-        group.MapPost("/{userId}/saved/{recipeId}", async (uint userId, uint recipeId, SQLiteService db) =>
+        group.MapDelete("/me", async ([FromHeader(Name = SessionHeader)] string? token, SQLiteService db) =>
         {
+            var userId = await GetUserIdAsync(token, db);
+            if (userId is null)
+                return Results.Unauthorized();
+
+            await db.DeleteUserAsync(userId.Value);
+            return Results.NoContent();
+        });
+
+        group.MapPost("/me/saved/{recipeId}", async (uint recipeId, [FromHeader(Name = SessionHeader)] string? token, SQLiteService db) =>
+        {
+            var userId = await GetUserIdAsync(token, db);
+            if (userId is null)
+                return Results.Unauthorized();
+
             try
             {
-                await db.AddRecipeToSavedCardsAsync(userId, recipeId);
+                await db.AddRecipeToSavedCardsAsync(userId.Value, recipeId);
                 return Results.Created();
             }
             catch (DbUpdateException)
@@ -54,12 +79,25 @@ public static class UserEndpoints
             }
         });
 
-        group.MapDelete("/{userId}/saved/{recipeId}", async (uint userId, uint recipeId, SQLiteService db) =>
+        group.MapDelete("/me/saved/{recipeId}", async (uint recipeId, [FromHeader(Name = SessionHeader)] string? token, SQLiteService db) =>
         {
-            await db.RemoveRecipeFromSavedCardsAsync(userId, recipeId);
+            var userId = await GetUserIdAsync(token, db);
+            if (userId is null)
+                return Results.Unauthorized();
+
+            await db.RemoveRecipeFromSavedCardsAsync(userId.Value, recipeId);
             return Results.NoContent();
         });
 
         return group;
+    }
+
+    private static async Task<uint?> GetUserIdAsync(string? token, SQLiteService db)
+    {
+        if (string.IsNullOrWhiteSpace(token))
+            return null;
+
+        var session = await db.GetSessionAsync(token.Trim());
+        return session?.UserId;
     }
 }

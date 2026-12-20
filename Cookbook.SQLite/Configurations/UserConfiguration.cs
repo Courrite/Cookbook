@@ -28,3 +28,14 @@ public class UserToSavedRecipeConfiguration : IEntityTypeConfiguration<UserToSav
         builder.HasOne<User>().WithMany(u => u.SavedCards).HasForeignKey(u => u.UserId);
     }
 }
+public class SessionToUserConfiguration : IEntityTypeConfiguration<SessionToUser>
+{
+    public void Configure(EntityTypeBuilder<SessionToUser> builder)
+    {
+        builder.ToTable("SessionToUser");
+
+        builder.HasKey(u => new { u.Key, u.UserId });
+        builder.HasOne<User>().WithMany(u => u.Sessions).HasForeignKey(u => u.UserId);
+    }
+}
+

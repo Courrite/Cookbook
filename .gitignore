@@ -3,3 +3,4 @@ obj/
 dotnet-tools.json
 RecipeBrowser.slnx
 .env
+.vscode

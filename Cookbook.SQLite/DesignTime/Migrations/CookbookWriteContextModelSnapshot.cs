@@ -59,6 +59,21 @@ namespace Cookbook.SQLite.DesignTime.Migrations
                     b.ToTable("RecipeSteps", (string)null);
                 });
 
+            modelBuilder.Entity("Cookbook.SQLite.Models.SessionToUser", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasColumnType("TEXT");
+
+                    b.Property<uint>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Key", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("SessionToUser", (string)null);
+                });
+
             modelBuilder.Entity("Cookbook.SQLite.Models.User", b =>
                 {
                     b.Property<uint>("Id")
@@ -113,6 +128,15 @@ namespace Cookbook.SQLite.DesignTime.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Cookbook.SQLite.Models.SessionToUser", b =>
+                {
+                    b.HasOne("Cookbook.SQLite.Models.User", null)
+                        .WithMany("Sessions")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Cookbook.SQLite.Models.UserToSavedRecipe", b =>
                 {
                     b.HasOne("Cookbook.SQLite.Models.Recipe", null)
@@ -136,6 +160,8 @@ namespace Cookbook.SQLite.DesignTime.Migrations
             modelBuilder.Entity("Cookbook.SQLite.Models.User", b =>
                 {
                     b.Navigation("SavedCards");
+
+                    b.Navigation("Sessions");
                 });
 #pragma warning restore 612, 618
         }

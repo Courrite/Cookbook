@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Cookbook.SQLite.Models;
 
@@ -11,10 +10,18 @@ public class User
     public string Salt { get; set; } = null!;
     public string Hash { get; set; } = null!;
     public ICollection<UserToSavedRecipe> SavedCards { get; set; } = [];
+    public ICollection<SessionToUser> Sessions { get; set; } = [];
 }
 
 public class UserToSavedRecipe
 {
     public uint UserId { get; set; }
     public uint RecipeId { get; set; }
+}
+
+public class SessionToUser
+{
+    [Key]
+    public string Key { get; set; } = null!;
+    public uint UserId { get; set; }
 }
